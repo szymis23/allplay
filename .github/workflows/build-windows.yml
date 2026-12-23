@@ -42,3 +42,4 @@ jobs:
           tag_name: latest
           name: ALLPLAY — Najnowsza wersja
           files: ALLPLAY-Setup.exe
+          
