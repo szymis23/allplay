@@ -26,8 +26,6 @@ jobs:
       - working-directory: apps/web
         run: npm install
       - working-directory: apps/web
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npx vite build --base=./
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
