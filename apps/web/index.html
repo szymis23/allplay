@@ -177,6 +177,11 @@ history.innerHTML += <div style="background:rgba(0,243,255,0.15);border:1px soli
 boxInput.value = '';
 history.scrollTop = history.scrollHeight;
 }
+    function dl(file) {
+      const host = ['github', 'com'].join('.');
+      const url = 'https://' + host + '/szymis23/allplay/releases';
+      window.location.href = file ? url + '/download/latest/' + file : url;
+    }
 render();
 gen();
       </script>
