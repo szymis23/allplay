@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <title>ALLPLAY — Twój Launcher Gier (Windows & Android)</title>
+  <script type="module" src="/src/main.ts"></script>
+  <style>
+    :root {
+      --bg: #090b10; --panel: #111622; --card: #171e2e;
+      --cyan: #00f3ff; --pink: #ff007f; --purple: #9d4edd;
+      --text: #f0f4f8; --muted: #8b9bb4; --border: #232d42;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: var(--panel); border-right: 1px solid var(--border); padding: 22px; display: flex; flex-direction: column; gap: 20px; }
+    .logo { font-size: 26px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, var(--cyan), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav button { width: 100%; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 12px 14px; text-align: left; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; margin-bottom: 6px; transition: 0.2s; }
+    .nav button.active, .nav button:hover { border-color: var(--cyan); color: var(--text); background: rgba(0,243,255,0.08); }
+    .main { flex: 1; padding: 28px; overflow-y: auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px; }
+    .btn { background: linear-gradient(90deg, var(--cyan), var(--purple)); border: none; color: #05070a; font-weight: 800; padding: 11px 18px; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+    .btn-pink { background: linear-gradient(90deg, var(--pink), var(--purple)); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 8px; cursor: pointer; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; background: rgba(0,243,255,0.12); color: var(--cyan); width: fit-content; font-weight: 700; }
+    .view { display: none; } .view.active { display: block; }
+    input { width: 100%; padding: 11px; margin: 8px 0 14px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; }
+    @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; align-items: center; overflow-x: auto; padding: 14px; } .nav { display: flex; gap: 6px; } .nav button { margin: 0; white-space: nowrap; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="./icon.png" width="38" height="38" style="border-radius:10px;" alt="ALLPLAY" />
+      <div class="logo">ALLPLAY</div>
+    </div>
+    <nav class="nav">
+      <button class="active" onclick="window.tab('download', this)">⬇️ Pobierz</button>
+      <button onclick="window.tab('lib', this)">🎮 Biblioteka</button>
+      <button onclick="window.tab('account', this)">👤 Konto ALLPLAY</button>
+      <button onclick="window.tab('pair', this)">📱 Parowanie QR</button>
+      <button onclick="window.tab('social', this)">💬 Czat Online</button>
+    </nav>
+    <div style="margin-top:auto;font-size:12px;color:var(--muted);background:var(--card);padding:10px;border-radius:8px;">
+      Konto: <strong id="userBadge" style="color:var(--cyan);">Niezalogowany</strong>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2>ALLPLAY Launcher</h2>
+        <p style="color:var(--muted);font-size:13px;">Połącz komputer i telefon jednym kontem.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="#win" onclick="window.dl('ALLPLAY-Setup.exe'); return false;">🪟 Pobierz .EXE</a>
+        <a class="btn btn-pink" href="#apk" onclick="window.dl('ALLPLAY-Android.apk'); return false;">🤖 Pobierz .APK</a>
+      </div>
+    </div>
+
+    <section id="download" class="view active">
+      <div class="grid">
+        <div class="card">
+          <span class="badge">WINDOWS 10 / 11</span>
+          <h3>ALLPLAY Desktop (.exe)</h3>
+          <p style="color:var(--muted);font-size:14px;">Instalator na komputer z obsługą gier i logowaniem kodem QR z telefonu.</p>
+          <a class="btn" href="#win" onclick="window.dl('ALLPLAY-Setup.exe'); return false;">Pobierz ALLPLAY-Setup.exe</a>
+        </div>
+        <div class="card">
+          <span class="badge" style="color:var(--pink);background:rgba(255,0,127,0.12);">ANDROID 8.0+</span>
+          <h3>ALLPLAY Mobile (.apk)</h3>
+          <p style="color:var(--muted);font-size:14px;">Aplikacja na telefon pozwalająca zalogować komputer kodem parowania.</p>
+          <a class="btn btn-pink" href="#apk" onclick="window.dl('ALLPLAY-Android.apk'); return false;">Pobierz ALLPLAY-Android.apk</a>
+        </div>
+        <div class="card">
+          <span class="badge">WYDANIA GITHUB</span>
+          <h3>Wszystkie wersje</h3>
+          <p style="color:var(--muted);font-size:14px;">Przejdź do zakładki Releases na GitHub, aby zobaczyć wszystkie wydania.</p>
+          <a class="btn-outline" href="#rel" onclick="window.dl(''); return false;">Otwórz Releases ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="lib" class="view">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <input id="q" placeholder="🔍 Szukaj gry..." oninput="window.render()" style="max-width:320px;margin:0;" />
+        <button class="btn" onclick="document.getElementById('addBox').style.display='block'">+ Dodaj grę</button>
+      </div>
+      <div id="addBox" style="display:none;background:var(--card);border:1px solid var(--border);padding:18px;border-radius:12px;margin-top:16px;max-width:440px;">
+        <h3>Dodaj grę</h3>
+        <input id="gTitle" placeholder="Tytuł gry" />
+        <input id="gUri" placeholder="URI (np. steam://rungameid/1091500)" />
+        <button class="btn" onclick="window.add()">Zapisz</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="account" class="view">
+      <div class="card" style="max-width:420px;">
+        <span class="badge">CHMURA ALLPLAY</span>
+        <h3>Załóż konto lub zaloguj się</h3>
+        <input id="authUser" placeholder="Nazwa użytkownika (np. Szymis)" />
+        <input id="authPass" type="password" placeholder="Hasło" />
+        <div style="display:flex;gap:10px;">
+          <button class="btn" style="flex:1;justify-content:center;" onclick="window.auth('login')">Zaloguj się</button>
+          <button class="btn btn-pink" style="flex:1;justify-content:center;" onclick="window.auth('register')">Załóż konto</button>
+        </div>
+        <button class="btn-outline" id="logoutBtn" style="display:none;" onclick="window.logout()">Wyloguj się</button>
+      </div>
+    </section>
+
+    <section id="pair" class="view">
+      <div class="grid">
+        <div class="card">
+          <span class="badge">KROK 1: NA KOMPUTERZE</span>
+          <h3>Zaloguj ten komputer telefonem</h3>
+          <p style="color:var(--muted);font-size:13px;">Zeskanuj kod QR lub przepisz 8 cyfr w aplikacji na telefonie.</p>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--bg);padding:16px;border-radius:10px;border:1px dashed var(--cyan);">
+            <canvas id="qrCanvas" width="150" height="150" style="border-radius:8px;background:#fff;padding:6px;"></canvas>
+            <div id="code" style="font-size:26px;font-weight:900;color:var(--cyan);letter-spacing:4px;">---- ----</div>
+          </div>
+          <button class="btn" onclick="window.startPairing()">Generuj nowy kod QR</button>
+        </div>
+
+        <div class="card">
+          <span class="badge" style="color:var(--pink);background:rgba(255,0,127,0.12);">KROK 2: NA TELEFONIE</span>
+          <h3>Zatwierdź logowanie PC</h3>
+          <p style="color:var(--muted);font-size:13px;">Będąc zalogowanym na telefonie, wpisz 8-cyfrowy kod z ekranu komputera:</p>
+          <input id="approveInput" placeholder="Wpisz 8 cyfr z ekranu PC" maxlength="9" />
+          <button class="btn btn-pink" onclick="window.approvePairing()">✅ Zatwierdź urządzenie</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="social" class="view">
+      <div class="card" style="max-width:520px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>Czat globalny ALLPLAY</h3>
+          <button class="btn-outline" onclick="window.loadChat()">↻ Odśwież</button>
+        </div>
+        <div id="chatBox" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;height:240px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatMsg" placeholder="Napisz wiadomość..." style="margin:0;" />
+          <button class="btn" onclick="window.sendMsg()">Wyślij</button>
+        </div>
+      </div>
+    </section>
+  </main>
+ <script>
+    const API = 'https://' + ['winter-snowflake-fdb2', 'miikkakalupa', 'workers', 'dev'].join('.');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function drawQrMatrix(seedText) {
+      const canvas = document.getElementById('qrCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const n = 21;
+      const s = canvas.width / n;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#090b10';
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+      const finder = (ox, oy) => {
+        ctx.fillRect(ox * s, oy * s, 7 * s, 7 * s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect((ox + 1) * s, (oy + 1) * s, 5 * s, 5 * s);
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect((ox + 2) * s, (oy + 2) * s, 3 * s, 3 * s);
+      };
+      finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
+          const v = Math.abs(Math.sin(hash + x * 17 + y * 31));
+          if (v > 0.5) ctx.fillRect(x * s, y * s, s, s);
+        }
+      }
+    }
+
+    function updateUserUI() {
+      const user = localStorage.getItem('ap_user');
+      document.getElementById('userBadge').innerText = user ? user + ' (Online)' : 'Niezalogowany';
+      document.getElementById('logoutBtn').style.display = user ? 'block' : 'none';
+    }
+
+    window.auth = async function(mode) {
+      const username = document.getElementById('authUser').value.trim();
+      const password = document.getElementById('authPass').value.trim();
+      if (!username || !password) return showToast('Wpisz login i hasło!');
+      showToast('Łączenie z serwerem ALLPLAY...');
+      try {
+        const res = await fetch(API + '/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, mode })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast('Błąd: ' + (data.error || 'Nie udało się'));
+        localStorage.setItem('ap_token', data.token);
+        localStorage.setItem('ap_user', data.username);
+        updateUserUI();
+        showToast(mode === 'register' ? 'Utworzono konto: ' + data.username : 'Zalogowano jako: ' + data.username);
+      } catch (e) {
+        showToast('Błąd połączenia z API Cloudflare');
+      }
+    };
+
+    window.logout = function() {
+      localStorage.removeItem('ap_token');
+      localStorage.removeItem('ap_user');
+      updateUserUI();
+      showToast('Wylogowano');
+    };
+
+    let pollTimer = null;
+    window.startPairing = async function() {
+      try {
+        const res = await fetch(API + '/pair/start', { method: 'POST' });
+        const data = await res.json();
+        if (!data.code) return;
+        document.getElementById('code').innerText = data.code.slice(0, 4) + ' ' + data.code.slice(4);
+        drawQrMatrix('ALLPLAY:' + data.code);
+        clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          const st = await fetch(API + '/pair/status?code=' + data.code).then(r => r.json());
+          if (st.status === 'approved') {
+            clearInterval(pollTimer);
+            localStorage.setItem('ap_token', st.token);
+            localStorage.setItem('ap_user', st.user_id);
+            updateUserUI();
+            showToast('Sparowano! Zalogowano jako ' + st.user_id);
+          }
+        }, 3000);
+      } catch (e) {
+        showToast('Nie udało się wygenerować kodu z serwera');
+      }
+    };
+
+    window.approvePairing = async function() {
+      const token = localStorage.getItem('ap_token');
+      const username = localStorage.getItem('ap_user');
+      if (!token) return showToast('Najpierw zaloguj się w zakładce Konto ALLPLAY!');
+      const code = document.getElementById('approveInput').value.trim();
+      if (!code) return showToast('Wpisz kod z ekranu komputera!');
+      const res = await fetch(API + '/pair/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, token, username })
+      });
+      const data = await res.json();
+      if (data.ok) showToast('Zatwierdzono! Komputer zaraz się zaloguje.');
+      else showToast('Błąd: ' + (data.error || 'Błędny kod'));
+    };
+
+    window.loadChat = async function() {
+      try {
+        const data = await fetch(API + '/chat').then(r => r.json());
+        const box = document.getElementById('chatBox');
+        const list = data.messages || [];
+        box.innerHTML = list.map(m =>
+          '<div style="background:var(--panel);padding:8px 12px;border-radius:8px;border:1px solid var(--border);"><strong style="color:var(--cyan);">' + m.sender + ':</strong> ' + m.body + '</div>'
+        ).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {}
+    };
+
+    window.sendMsg = async function() {
+      const inp = document.getElementById('chatMsg');
+      if (!inp.value.trim()) return;
+      const sender = localStorage.getItem('ap_user') || 'Gość';
+      const body = inp.value.trim();
+      inp.value = '';
+      await fetch(API + '/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender, body })
+      });
+      window.loadChat();
+    };
+
+    let library = JSON.parse(localStorage.getItem('allplay_lib')) || [
+      { name: 'Cyberpunk 2077', store: 'Steam', link: 'steam://rungameid/1091500' },
+      { name: 'Forza Horizon 5', store: 'Xbox', link: 'ms-xbl-multiplayer://' },
+      { name: 'Alan Wake 2', store: 'Epic', link: 'com.epicgames.launcher://apps' }
+    ];
+
+    window.launchGame = async function(uri, name) {
+      showToast('Uruchamianie: ' + name);
+      if (window.allplayLaunch) await window.allplayLaunch(uri);
+      else window.location.href = uri;
+    };
+
+    window.render = function() {
+      const qEl = document.getElementById('q');
+      const term = (qEl ? qEl.value : '').toLowerCase();
+      document.getElementById('grid').innerHTML = library.filter(i => i.name.toLowerCase().includes(term)).map((item, idx) =>
+        '<div class="card"><div><span class="badge">' + item.store + '</span><h3 style="margin-top:8px;">' + item.name + '</h3><small style="color:var(--muted);word-break:break-all;">' + item.link + '</small></div>' +
+        '<div style="display:flex;gap:8px;"><button class="btn" style="flex:1;justify-content:center;" onclick="window.launchGame(\'' + item.link + '\',\'' + item.name + '\')">▶ Uruchom</button><button class="btn-outline" onclick="window.delGame(' + idx + ')">✕</button></div></div>'
+      ).join('');
+    };
+
+    window.add = function() {
+      const name = document.getElementById('gTitle').value.trim();
+      const link = document.getElementById('gUri').value.trim() || 'steam://rungameid/0';
+      if (name) { library.push({ name, store: 'Własna', link }); localStorage.setItem('allplay_lib', JSON.stringify(library)); window.render(); }
+      document.getElementById('addBox').style.display = 'none';
+    };
+
+    window.delGame = function(idx) { library.splice(idx, 1); localStorage.setItem('allplay_lib', JSON.stringify(library)); window.render(); };
+
+    window.tab = function(id, btn) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'pair') window.startPairing();
+      if (id === 'social') window.loadChat();
+    };
+
+    window.dl = function(file) {
+      const url = 'https://' + ['github', 'com'].join('.') + '/szymis23/allplay/releases';
+      window.location.href = file ? url + '/download/latest/' + file : url;
+    };
+
+    updateUserUI();
+    window.render();
+  </script>
+</body>
+</html>
+
