@@ -42,10 +42,10 @@
       <div class="logo">ALLPLAY</div>
     </div>
     <nav class="nav">
-      <button class="active" onclick="tab('download', this)">Pobierz aplikację</button>
-      <button onclick="tab('lib', this)">Biblioteka Web</button>
-      <button onclick="tab('pair', this)">Parowanie QR</button>
-      <button onclick="tab('social', this)">Znajomi i Czat</button>
+      <button class="active" onclick="tab('download', this)">⬇️ Pobierz aplikację</button>
+      <button onclick="tab('lib', this)">🎮 Biblioteka Web</button>
+      <button onclick="tab('pair', this)">📱 Parowanie QR</button>
+      <button onclick="tab('social', this)">💬 Znajomi i Czat</button>
     </nav>
     <div style="margin-top:auto;font-size:12px;color:var(--muted);">
       Wersja: <strong style="color:var(--cyan);">v0.2.0</strong><br/>Windows 10/11 & Android
@@ -55,12 +55,12 @@
   <main class="main">
     <div class="topbar">
       <div>
-        <h2>ALLPLAY Launcher</h2>
+        <h2>Pobierz ALLPLAY</h2>
         <p style="color:var(--muted);font-size:13px;">Wszystkie Twoje gry, znajomi i parowanie urządzeń w jednym miejscu.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="btn" href="https://github.com">Pobierz .EXE (Windows)</a>
-        <a class="btn btn-pink" href="https://github.com">Pobierz .APK (Android)</a>
+        <a class="btn" href="https://github.com">🪟 Pobierz .EXE (Windows)</a>
+        <a class="btn btn-pink" href="https://github.com">🤖 Pobierz .APK (Android)</a>
       </div>
     </div>
 
@@ -74,9 +74,9 @@
           </p>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;min-width:230px;">
-          <a class="btn" style="justify-content:center;" href="https://github.com">Instalator Windows (.exe)</a>
-          <a class="btn btn-pink" style="justify-content:center;" href="https://github.com">Aplikacja Android (.apk)</a>
-          <a class="btn-outline" style="text-align:center;" href="https://github.com" target="_blank">Wszystkie wersje na GitHub</a>
+          <a class="btn" style="justify-content:center;" href="https://github.com">🪟 Instalator Windows (.exe)</a>
+          <a class="btn btn-pink" style="justify-content:center;" href="https://github.com">🤖 Aplikacja Android (.apk)</a>
+          <a class="btn-outline" style="text-align:center;" href="https://github.com" target="_blank">Wszystkie wersje na GitHub ↗</a>
         </div>
       </div>
 
@@ -97,14 +97,14 @@
           <span class="badge">PRZEGLĄDARKA</span>
           <h3>Wersja Web (Bez instalacji)</h3>
           <p style="color:var(--muted);font-size:14px;">Przetestuj bibliotekę gier, czat oraz generator kodów parowania bezpośrednio tutaj w przeglądarce.</p>
-          <button class="btn-outline" onclick="tab('lib', document.querySelectorAll('.nav button')[1])">Otwórz Bibliotekę Web</button>
+          <button class="btn-outline" onclick="tab('lib', document.querySelectorAll('.nav button')[1])">Otwórz Bibliotekę Web →</button>
         </div>
       </div>
     </section>
 
     <section id="lib" class="view">
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <input id="q" placeholder="Szukaj gry..." oninput="render()" style="max-width:320px;margin:0;" />
+        <input id="q" placeholder="🔍 Szukaj gry..." oninput="render()" style="max-width:320px;margin:0;" />
         <button class="btn" onclick="document.getElementById('addBox').style.display='block'">+ Dodaj grę</button>
       </div>
       <div id="addBox" style="display:none;background:var(--card);border:1px solid var(--border);padding:18px;border-radius:12px;margin-top:16px;max-width:440px;">
@@ -141,3 +141,41 @@
   </main>
 
   <script>
+const defaultList = [
+{ name: 'Cyberpunk 2077', store: 'Steam', link: 'steam://rungameid/1091500' },
+{ name: 'Forza Horizon 5', store: 'Xbox', link: 'ms-xbl-multiplayer://' },
+{ name: 'Alan Wake 2', store: 'Epic', link: 'com.epicgames.launcher://apps' }
+];
+let library = JSON.parse(localStorage.getItem('allplay_lib')) || defaultList;
+function render() {
+const term = document.getElementById('q').value.toLowerCase();
+document.getElementById('grid').innerHTML = library.filter(item => item.name.toLowerCase().includes(term)).map((item, idx) => <div class="card"> <div> <span class="badge">${item.store || 'Launcher'}</span> <h3 style="margin-top:8px;">${item.name}</h3> <small style="color:var(--muted);word-break:break-all;">${item.link}</small> </div> <div style="display:flex;gap:8px;"> <button class="btn" style="flex:1;justify-content:center;" onclick="window.allplayLaunch('${item.link}')">▶ Uruchom</button> <button class="btn-outline" onclick="delGame(${idx})">✕</button> </div> </div>).join('');
+}
+function add() {
+const name = document.getElementById('gTitle').value.trim();
+const link = document.getElementById('gUri').value.trim() || 'steam://rungameid/0';
+if (name) { library.push({ name, store: 'Własna', link }); localStorage.setItem('allplay_lib', JSON.stringify(library)); render(); }
+document.getElementById('addBox').style.display = 'none';
+}
+function delGame(idx) { library.splice(idx, 1); localStorage.setItem('allplay_lib', JSON.stringify(library)); render(); }
+function tab(viewId, btn) {
+document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+document.getElementById(viewId).classList.add('active');
+if (btn) btn.classList.add('active');
+}
+function gen() {
+const a = Math.floor(1000 + Math.random() * 9000);
+const b = Math.floor(1000 + Math.random() * 9000);
+document.getElementById('code').innerText = ${a} ${b};
+}
+function sendMsg() {
+const boxInput = document.getElementById('chatMsg');
+if (!boxInput.value.trim()) return;
+const history = document.getElementById('chatBox');
+history.innerHTML += <div style="background:rgba(0,243,255,0.15);border:1px solid var(--cyan);padding:8px 12px;border-radius:8px;align-self:flex-end;">${boxInput.value}</div>;
+boxInput.value = '';
+history.scrollTop = history.scrollHeight;
+}
+render();
+gen();
