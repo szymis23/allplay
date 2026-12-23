@@ -1,15 +1,15 @@
 ﻿{
-"identifier": "default",
-"windows": ["main"],
-"permissions": [
-"core:default",
-{
-"identifier": "shell:allow-open",
-"allow": [
-{ "url": "^steam://." },
-{ "url": "^com\.epicgames\.launcher://." },
-{ "url": "^ms-xbl-multiplayer://.*" }
-]
-}
-]
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "shell:allow-open",
+      "allow": [
+        { "url": "^steam://.*" },
+        { "url": "^com\\.epicgames\\.launcher://.*" },
+        { "url": "^ms-xbl-multiplayer://.*" }
+      ]
+    }
+  ]
 }
