@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Strip UTF-8 BOM from files
+        run: node -e "const fs=require('fs'),path=require('path');function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);if(fs.statSync(p).isDirectory()){if(f!=='node_modules'&&f!=='.git')walk(p)}else if(/\.(json|ts|js|html|toml|rs|yml|md)$/.test(f)){const b=fs.readFileSync(p);if(b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF)fs.writeFileSync(p,b.slice(3))}}}walk('.')"
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
